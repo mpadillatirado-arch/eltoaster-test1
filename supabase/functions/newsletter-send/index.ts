@@ -137,6 +137,9 @@ type Announcement = Block & {
   image_alt?: string;
   /** Show the image small and centered (a logo) instead of full width. */
   image_width?: number;
+  /** A logo shown small, on white, above the title (e.g. Skool's). */
+  logo_url?: string;
+  logo_width?: number;
   more_url?: string;
   more_label?: string;
 };
@@ -371,6 +374,7 @@ function render(
   const announcement = ann
     ? `
       <div class="box" style="background:#0d0d0d;border-radius:12px;padding:20px 20px 22px;">
+        ${ann.logo_url ? `<div style="margin:0 0 14px 0;"><a href="${esc(ann.url)}" style="display:inline-block;background:#ffffff;border-radius:10px;padding:2px 4px;"><img src="${esc(ann.logo_url)}" alt="Logo" width="${Number(ann.logo_width) || 130}" style="display:block;width:${Number(ann.logo_width) || 130}px;max-width:100%;height:auto;border:0;" /></a></div>` : ""}
         <div style="font-size:11px;letter-spacing:0.09em;text-transform:uppercase;color:#FF4C00;font-weight:800;margin:0 0 10px 0;">${esc(ann.label)}</div>
         <div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.3;margin:0 0 12px 0;">${esc(ann.title)}</div>
         ${

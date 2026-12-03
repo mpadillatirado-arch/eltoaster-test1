@@ -62,6 +62,7 @@ const SOCIALS = [
   ["Instagram", "https://www.instagram.com/desdezeroenusa/", `${SITE_URL}/newsletter/icon-instagram.png`],
   ["YouTube", "https://www.youtube.com/@DesdeZeroenUSA", `${SITE_URL}/newsletter/icon-youtube.png`],
   ["Facebook", "https://www.facebook.com/profile.php?id=61590665879779", `${SITE_URL}/newsletter/icon-facebook.png`],
+  ["Skool", "https://www.skool.com/mario-desde-zero-8984/about", `${SITE_URL}/newsletter/icon-skool.png`],
 ];
 
 const POSTS_PER_ISSUE = 5;

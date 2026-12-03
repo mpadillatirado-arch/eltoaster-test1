@@ -38,6 +38,9 @@ const SOCIALS = [
     "M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 0 1-5.2 1.7 2.9 2.9 0 0 1 3.2-4.5V9.4a6.3 6.3 0 0 0-5.4 10.7 6.3 6.3 0 0 0 10.8-4.4V8.7a8.2 8.2 0 0 0 4.8 1.5V6.8a4.8 4.8 0 0 1-1-.1Z"],
   ["Facebook", "https://www.facebook.com/profile.php?id=61590665879779",
     "M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12Z"],
+  // Skool has no simple mark, so a bold "S" in a circle, like the newsletter icon.
+  ["Skool", "https://www.skool.com/mario-desde-zero-8984/about",
+    "M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm.3 4.6c2.3 0 3.9.9 4.8 2.5l-2 1.3c-.6-1-1.5-1.5-2.8-1.5-1.4 0-2.3.6-2.3 1.6 0 1.1.9 1.5 2.8 2.1 2.6.8 4.4 1.8 4.4 4.3 0 2.5-2.1 4.2-5 4.2-2.6 0-4.5-1.1-5.4-3l2.1-1.2c.6 1.2 1.7 1.9 3.3 1.9 1.6 0 2.5-.7 2.5-1.7 0-1.2-1-1.6-3-2.3-2.4-.7-4.2-1.7-4.2-4.1 0-2.4 2-4.1 4.8-4.1Z"],
 ];
 const CAL_URL = "https://cal.com/mario-padilla-tirado-hnho7v/15-minutos-chat-free-restaurant-diagnostic";
 const POS_LEARN_MORE_URL =

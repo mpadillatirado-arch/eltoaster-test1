@@ -135,6 +135,8 @@ type Announcement = Block & {
   button: string;
   image_url?: string;
   image_alt?: string;
+  /** Show the image small and centered (a logo) instead of full width. */
+  image_width?: number;
   more_url?: string;
   more_label?: string;
 };
@@ -145,6 +147,8 @@ type IssueContent = {
   pos: Block;
   business: Block[];
   announcement?: Announcement;
+  /** If set, the email shows only these photos (fun fact and news); the blog keeps all of them. */
+  email_photos?: string[];
 };
 type Send = {
   id: string;
@@ -315,8 +319,10 @@ function render(
     `<div style="font-size:18px;font-weight:800;color:#0d0d0d;line-height:1.3;margin:0 0 12px 0;">${esc(text)}</div>`;
   const photo = (src: string, alt: string, href: string) =>
     `<a href="${esc(href)}"><img src="${esc(src)}" alt="${esc(alt)}" width="526" style="display:block;width:100%;max-width:526px;height:auto;border-radius:12px;margin:0 0 14px 0;" /></a>`;
+  const showPhoto = (src?: string | null) =>
+    Boolean(src) && (!Array.isArray(c.email_photos) || c.email_photos.includes(src!));
   const credit = (text?: string) =>
-    text ? `<div style="font-size:11px;line-height:1.4;color:#8f8880;margin:-8px 0 12px 0;">${esc(text)}</div>` : "";
+    text ?`<div style="font-size:11px;line-height:1.4;color:#8f8880;margin:-8px 0 12px 0;">${esc(text)}</div>` : "";
 
   const ffHref = blog(links.fun_fact);
   const posHref = blog(links.pos);
@@ -367,7 +373,13 @@ function render(
       <div class="box" style="background:#0d0d0d;border-radius:12px;padding:20px 20px 22px;">
         <div style="font-size:11px;letter-spacing:0.09em;text-transform:uppercase;color:#FF4C00;font-weight:800;margin:0 0 10px 0;">${esc(ann.label)}</div>
         <div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.3;margin:0 0 12px 0;">${esc(ann.title)}</div>
-        ${ann.image_url ? photo(ann.image_url, ann.image_alt || ann.title, ann.url) : ""}
+        ${
+          !ann.image_url
+            ? ""
+            : ann.image_width
+              ? `<div style="text-align:center;margin:0 0 14px 0;"><a href="${esc(ann.url)}" style="display:inline-block;background:#ffffff;border-radius:999px;padding:5px;"><img src="${esc(ann.image_url)}" alt="${esc(ann.image_alt || ann.title)}" width="${Number(ann.image_width)}" style="display:block;width:${Number(ann.image_width)}px;max-width:100%;height:auto;border:0;" /></a></div>`
+              : photo(ann.image_url, ann.image_alt || ann.title, ann.url)
+        }
         ${String(ann.body)
           .split(/\n{2,}/)
           .map((p) => p.trim())
@@ -385,8 +397,7 @@ function render(
       <div class="box" style="background:#fff7f2;border-radius:12px;padding:18px 20px;">
         ${label(t.funFact)}
         ${noteTitle(c.fun_fact.title)}
-        ${c.fun_fact.image_url ? photo(c.fun_fact.image_url, c.fun_fact.image_alt || c.fun_fact.title, ffHref) : ""}
-        ${credit(c.fun_fact.image_credit)}
+        ${showPhoto(c.fun_fact.image_url) ? photo(c.fun_fact.image_url!, c.fun_fact.image_alt || c.fun_fact.title, ffHref) + credit(c.fun_fact.image_credit) : ""}
         ${paras(c.fun_fact.body)}
         ${button(ffHref)}
       </div>`;
@@ -397,8 +408,7 @@ function render(
       <div class="box" style="border:1px solid #e8e2d9;border-radius:12px;padding:18px 20px;margin-bottom:14px;">
         ${p.source ? `<div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#8f8880;font-weight:700;margin:0 0 6px 0;">${esc(p.source)}</div>` : ""}
         ${noteTitle(p.title)}
-        ${p.image_url ? photo(p.image_url, p.title, blog(p.id)) : ""}
-        ${credit(p.image_credit || undefined)}
+        ${showPhoto(p.image_url) ? photo(p.image_url!, p.title, blog(p.id)) + credit(p.image_credit || undefined) : ""}
         ${paras(p.excerpt || teaserOf(p), "14px")}
         ${button(blog(p.id))}
       </div>`

@@ -128,12 +128,23 @@ type FunFact = Block & {
   image_alt?: string;
   image_credit?: string;
 };
+/** An optional announcement from Mario (e.g. a new community), shown after the summary. */
+type Announcement = Block & {
+  label: string;
+  url: string;
+  button: string;
+  image_url?: string;
+  image_alt?: string;
+  more_url?: string;
+  more_label?: string;
+};
 type IssueContent = {
   subject: string;
   preheader?: string;
   fun_fact: FunFact;
   pos: Block;
   business: Block[];
+  announcement?: Announcement;
 };
 type Send = {
   id: string;
@@ -318,8 +329,11 @@ function render(
     `<div style="font-size:14.5px;line-height:1.45;margin:0 0 7px 0;color:#0d0d0d;">&#9656;&nbsp;<a href="${esc(href)}" style="color:#0d0d0d;text-decoration:none;">${esc(text)}</a></div>`;
   const sumRule = `<div style="border-top:1px solid #d6d0c7;margin:14px 0;font-size:0;line-height:0;">&nbsp;</div>`;
 
+  const ann = c.announcement?.title && c.announcement?.body && c.announcement?.url ? c.announcement : null;
+
   // Reading time for what the email itself shows, at 200 words a minute.
   const shown = [
+    ann?.title || "", ann?.body || "",
     c.fun_fact.title, c.fun_fact.body,
     ...mine.flatMap((p) => [p.title, p.excerpt || ""]),
     c.pos.title, c.pos.body,
@@ -332,6 +346,7 @@ function render(
         <div style="font-size:19px;font-weight:800;color:#0d0d0d;margin:0 0 10px 0;">${t.summary}</div>
         <div style="border-top:1px solid #d6d0c7;font-size:0;line-height:0;">&nbsp;</div>
         <div style="font-size:12.5px;color:#5b5651;margin:10px 0 0 0;">${t.readTime(minutes)}</div>
+        ${ann ? `${sumRule}${sumHeading(esc(ann.label))}${sumItem(ann.url, ann.title)}` : ""}
         ${sumRule}
         ${sumHeading(t.funFact)}
         ${sumItem(ffHref, c.fun_fact.title)}
@@ -347,6 +362,25 @@ function render(
       </div>`;
 
   // ---- The notes in full.
+  const announcement = ann
+    ? `
+      <div class="box" style="background:#0d0d0d;border-radius:12px;padding:20px 20px 22px;">
+        <div style="font-size:11px;letter-spacing:0.09em;text-transform:uppercase;color:#FF4C00;font-weight:800;margin:0 0 10px 0;">${esc(ann.label)}</div>
+        <div style="font-size:19px;font-weight:800;color:#ffffff;line-height:1.3;margin:0 0 12px 0;">${esc(ann.title)}</div>
+        ${ann.image_url ? photo(ann.image_url, ann.image_alt || ann.title, ann.url) : ""}
+        ${String(ann.body)
+          .split(/\n{2,}/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .map((p) => `<p style="font-size:14.5px;line-height:1.6;color:#e9e4de;margin:0 0 12px 0;">${esc(p).replace(/\n/g, "<br />")}</p>`)
+          .join("")}
+        <div style="text-align:center;margin:18px 0 4px 0;">
+          <a class="btn" href="${esc(ann.url)}" style="display:inline-block;background:#FF4C00;color:#ffffff;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:0.04em;text-transform:uppercase;padding:13px 26px;border-radius:10px;text-align:center;">${esc(ann.button)}</a>
+        </div>
+        ${ann.more_url ? `<div style="text-align:center;margin:12px 0 0 0;"><a href="${esc(ann.more_url)}" style="color:#ffffff;font-size:13.5px;text-decoration:underline;">${esc(ann.more_label || ann.more_url)}</a></div>` : ""}
+      </div>`
+    : "";
+
   const funFact = `
       <div class="box" style="background:#fff7f2;border-radius:12px;padding:18px 20px;">
         ${label(t.funFact)}
@@ -435,6 +469,8 @@ function render(
             <div class="card" style="background:#ffffff;border:1px solid #e8e2d9;border-top:0;border-radius:0 0 16px 16px;padding:26px 26px 28px;">
 
               ${summary}
+
+              ${ann ? `${divider}${announcement}` : ""}
 
               ${divider}
               ${funFact}

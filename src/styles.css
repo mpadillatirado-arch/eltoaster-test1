@@ -1376,7 +1376,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   .hero-cta { justify-content: center; text-align: center; }
   .hero-calc-note { margin-inline: auto; text-align: center; }
   .midcta-in { justify-content: center; text-align: center; }
-  .pains-cta-block { text-align: center; }
   .foot-top { justify-content: center; text-align: center; flex-direction: column; align-items: center; }
 }
 
@@ -1555,12 +1554,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   transform: translateY(-3px);
   box-shadow: var(--shadow);
 }
-.pains-cta-block { margin-top: 36px; }
-.pains-note {
-  color: var(--text-3);
-  font-size: 0.95rem;
-  margin-bottom: 18px;
-}
 .pos-demo {
   margin-top: 32px;
   display: flex;
@@ -1576,7 +1569,6 @@ ul { list-style: none; padding: 0; margin: 0; }
 .pos-demo h3 { color: #fff; font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 6px; }
 .pos-demo p { color: rgb(255 255 255 / 75%); margin: 0; font-size: 1.05rem; }
 .pos-demo-btn { font-size: 1.2rem; animation: pos-demo-pulse 1.8s ease-in-out infinite; }
-.pains-cta { display: inline-flex; }
 @keyframes pos-demo-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgb(255 76 0 / 55%); }
   50% { box-shadow: 0 0 0 12px rgb(255 76 0 / 0%); }
@@ -2548,3 +2540,22 @@ a.blog-card:hover {
 .rank-gate-both { margin: -8px 0 16px; font-size: 0.85rem; font-weight: 700; color: var(--orange-deep); }
 
 .crit-detail-extra { margin-top: 8px; font-size: 0.86rem; color: var(--text-2); padding-left: 10px; border-left: 3px solid var(--orange); }
+
+/* ---- /demo: POS demo request ---- */
+.demo-page { padding-top: 40px; }
+.demo-head { align-self: start; }
+.demo-points { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 12px; }
+.demo-points li { position: relative; padding-left: 34px; font-weight: 600; }
+.demo-points li::before {
+  content: "✓";
+  position: absolute; left: 0; top: -1px;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--orange); color: #fff; font-size: 0.8rem;
+}
+.demo-card { border: 2px solid var(--orange); }
+.demo-card-title { margin: 0 0 18px; font-size: 1.5rem; }
+.demo-submit { width: 100%; justify-content: center; }
+.demo-done { text-align: center; padding: 24px 0; }
+.demo-done h2 { margin: 0 0 10px; }
+.demo-done p { margin: 0 0 22px; color: var(--text-2, inherit); }

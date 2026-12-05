@@ -43,8 +43,6 @@ const SOCIALS = [
     "M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm.3 4.6c2.3 0 3.9.9 4.8 2.5l-2 1.3c-.6-1-1.5-1.5-2.8-1.5-1.4 0-2.3.6-2.3 1.6 0 1.1.9 1.5 2.8 2.1 2.6.8 4.4 1.8 4.4 4.3 0 2.5-2.1 4.2-5 4.2-2.6 0-4.5-1.1-5.4-3l2.1-1.2c.6 1.2 1.7 1.9 3.3 1.9 1.6 0 2.5-.7 2.5-1.7 0-1.2-1-1.6-3-2.3-2.4-.7-4.2-1.7-4.2-4.1 0-2.4 2-4.1 4.8-4.1Z"],
 ];
 const CAL_URL = "https://cal.com/mario-padilla-tirado-hnho7v/15-minutos-chat-free-restaurant-diagnostic";
-const POS_DEMO_URL =
-  "https://pos.toasttab.com/lp/get-started?utm_medium=paid&utm_source=sembb&utm_campaign=tpos-b2bsmb-paid-1139094559993298-exabrandxx-acq-sembb-cousa&utm_term=point%20of%20sale%20toast&_bt=&_bm=e&_bn=o&device=c&utm_campaign_id=352125627&utm_adgroup_id=1139094559993298&msclkid=7b495c0779221c10f9df36b04aa2d98f&utm_content=Toast%20POS";
 
 // The calculator used to be a section of the landing page; old links in sent
 // emails and newsletters still point at #calculadora.
@@ -1032,6 +1030,145 @@ function CalculatorTool({ t, lang, name }) {
   );
 }
 
+const DEMO_ROLES = ["owner_switching", "opening_new", "manager", "toast_customer", "other"];
+
+/** eltoaster.com/demo: a POS demo request. Saved in demo_requests; a trigger
+ *  emails Mario. */
+function DemoPage({ t, lang }) {
+  const d = t.demo;
+  const [form, setForm] = useState({ name: "", email: "", phone: "", business: "", zip: "", role: "" });
+  const [state, setState] = useState("idle"); // idle | sending | done | error
+  const [bad, setBad] = useState({});
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = `${d.eyebrow} · ${t.brand.full}`;
+    return () => {
+      document.title = prev;
+    };
+  }, [d, t]);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (state === "sending") return;
+    const digits = form.phone.replace(/\D/g, "");
+    const errs = {
+      phone: digits.length < 10 || digits.length > 15,
+      zip: !/^\d{5}$/.test(form.zip.trim()),
+    };
+    setBad(errs);
+    if (errs.phone || errs.zip) return;
+    if (!supabase) return setState("error");
+    setState("sending");
+    const { error } = await supabase.from("demo_requests").insert([
+      {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        business_name: form.business.trim(),
+        zip_code: form.zip.trim(),
+        role: form.role,
+        preferred_language: lang,
+      },
+    ]);
+    if (error) return setState("error");
+    track("generate_lead", { form: "pos_demo", role: form.role, site_language: lang });
+    setState("done");
+  }
+
+  return (
+    <section className="demo-page">
+      <div className="wrap form-grid">
+        <Reveal className="sec-head demo-head">
+          <p className="eyebrow">{d.eyebrow}</p>
+          <h1 className="calc-h1">{d.h1}</h1>
+          <p className="lede">{d.lede}</p>
+          <ul className="demo-points">
+            {d.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal className="form-card demo-card">
+          {state === "done" ? (
+            <div className="demo-done" role="status">
+              <h2>{d.doneTitle}</h2>
+              <p>{d.doneText}</p>
+              <a className="btn ghost" href="/">{d.back}</a>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate={false}>
+              <h2 className="demo-card-title">{d.formTitle}</h2>
+              {state === "error" && (
+                <div className="alert err" role="alert">{d.error}</div>
+              )}
+              <div className="inp">
+                <label htmlFor="dm-name">{d.name}</label>
+                <input id="dm-name" required maxLength={120} autoComplete="name" value={form.name} onChange={set("name")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="dm-email">{d.email}</label>
+                <input id="dm-email" type="email" required maxLength={200} autoComplete="email" value={form.email} onChange={set("email")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="dm-phone">{d.phone}</label>
+                <input
+                  id="dm-phone"
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  placeholder={t.calcPage.phonePlaceholder}
+                  aria-invalid={bad.phone || undefined}
+                  value={form.phone}
+                  onChange={set("phone")}
+                />
+                {bad.phone && <p className="inp-note warn">{d.phoneError}</p>}
+              </div>
+              <div className="inp">
+                <label htmlFor="dm-business">{d.business}</label>
+                <input id="dm-business" required maxLength={160} autoComplete="organization" value={form.business} onChange={set("business")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="dm-zip">{d.zip}</label>
+                <input
+                  id="dm-zip"
+                  required
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={5}
+                  aria-invalid={bad.zip || undefined}
+                  value={form.zip}
+                  onChange={set("zip")}
+                />
+                {bad.zip && <p className="inp-note warn">{d.zipError}</p>}
+              </div>
+              <div className="inp">
+                <label htmlFor="dm-role">{d.role}</label>
+                <select id="dm-role" required value={form.role} onChange={set("role")}>
+                  <option value="" disabled>{d.roleHint}</option>
+                  {DEMO_ROLES.map((r) => (
+                    <option key={r} value={r}>{d.roles[r]}</option>
+                  ))}
+                </select>
+              </div>
+              <button className="btn btn-lg demo-submit" type="submit" disabled={state === "sending"}>
+                {state === "sending" ? d.sending : d.submit}
+              </button>
+              <p className="formnote">
+                {d.note} <a href="/#privacy">{t.calcPage.privacy}</a>
+              </p>
+            </form>
+          )}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function CalculatorPage({ t, lang }) {
   const [name, setName] = useState(() => {
     try {
@@ -1576,12 +1713,7 @@ function Pains({ t }) {
         <div className="pains-list">
           {t.pains.items.map((p, i) => (
             <Reveal key={i} delay={i * 70}>
-              <a
-                className="pain-item"
-                href={CAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="pain-item" href="/demo">
                 {p}
               </a>
             </Reveal>
@@ -1595,26 +1727,13 @@ function Pains({ t }) {
           </div>
           <a
             className="btn btn-lg pos-demo-btn"
-            href={POS_DEMO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/demo"
             onClick={() => track("pos_demo_click", { site_language: document.documentElement.lang })}
           >
             {t.pains.demoCta} <span aria-hidden="true">→</span>
           </a>
         </Reveal>
 
-        <Reveal delay={t.pains.items.length * 70} className="pains-cta-block">
-          <p className="pains-note">{t.pains.note}</p>
-          <a
-            className="btn ghost pains-cta"
-            href={CAL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t.pains.cta}
-          </a>
-        </Reveal>
       </div>
     </section>
   );
@@ -2853,6 +2972,19 @@ export default function App() {
         <Nav lang={lang} setLang={setLang} t={t} />
         <main>
           <CalculatorPage t={t} lang={lang} />
+        </main>
+        <Footer t={t} lang={lang} />
+        <MobileBar t={t} />
+      </>
+    );
+  }
+
+  if (window.location.pathname.replace(/\/+$/, "") === "/demo") {
+    return (
+      <>
+        <Nav lang={lang} setLang={setLang} t={t} />
+        <main>
+          <DemoPage t={t} lang={lang} />
         </main>
         <Footer t={t} lang={lang} />
         <MobileBar t={t} />

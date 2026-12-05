@@ -7,6 +7,8 @@
     { "source": "/admin/", "destination": "/index.html" },
     { "source": "/calculator", "destination": "/index.html" },
     { "source": "/calculator/", "destination": "/index.html" },
+    { "source": "/demo", "destination": "/index.html" },
+    { "source": "/demo/", "destination": "/index.html" },
     { "source": "/about_me", "destination": "/index.html" },
     { "source": "/about_me/", "destination": "/index.html" },
     { "source": "/rankings", "destination": "/index.html" },

@@ -1561,23 +1561,32 @@ ul { list-style: none; padding: 0; margin: 0; }
   font-size: 0.95rem;
   margin-bottom: 18px;
 }
-.pains-cta {
-  display: inline-flex;
-  animation: pains-cta-pulse 2.4s ease-in-out infinite;
+.pos-demo {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 30px 34px;
+  border-radius: 22px;
+  background: var(--ink);
+  border: 2px solid var(--orange);
 }
-.pains-learn-more {
-  margin-top: 16px;
-  color: var(--text-3);
-  font-size: 0.95rem;
+.pos-demo h3 { color: #fff; font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 6px; }
+.pos-demo p { color: rgb(255 255 255 / 75%); margin: 0; font-size: 1.05rem; }
+.pos-demo-btn { font-size: 1.2rem; animation: pos-demo-pulse 1.8s ease-in-out infinite; }
+.pains-cta { display: inline-flex; }
+@keyframes pos-demo-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 76 0 / 55%); }
+  50% { box-shadow: 0 0 0 12px rgb(255 76 0 / 0%); }
 }
-.pains-learn-more a { color: var(--orange-deep); text-decoration: underline; }
-
-@keyframes pains-cta-pulse {
-  0%, 100% { box-shadow: var(--shadow); }
-  50% { box-shadow: 0 0 0 8px rgb(255 76 0 / 12%), var(--shadow); }
+@media (max-width: 640px) {
+  .pos-demo { flex-direction: column; text-align: center; padding: 28px 20px; }
+  .pos-demo-btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pains-cta { animation: none; }
+  .pos-demo-btn { animation: none; }
 }
 
 /* ---- One-on-one Cal.com booking section ---- */

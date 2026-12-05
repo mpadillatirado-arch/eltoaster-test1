@@ -43,7 +43,7 @@ const SOCIALS = [
     "M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm.3 4.6c2.3 0 3.9.9 4.8 2.5l-2 1.3c-.6-1-1.5-1.5-2.8-1.5-1.4 0-2.3.6-2.3 1.6 0 1.1.9 1.5 2.8 2.1 2.6.8 4.4 1.8 4.4 4.3 0 2.5-2.1 4.2-5 4.2-2.6 0-4.5-1.1-5.4-3l2.1-1.2c.6 1.2 1.7 1.9 3.3 1.9 1.6 0 2.5-.7 2.5-1.7 0-1.2-1-1.6-3-2.3-2.4-.7-4.2-1.7-4.2-4.1 0-2.4 2-4.1 4.8-4.1Z"],
 ];
 const CAL_URL = "https://cal.com/mario-padilla-tirado-hnho7v/15-minutos-chat-free-restaurant-diagnostic";
-const POS_LEARN_MORE_URL =
+const POS_DEMO_URL =
   "https://pos.toasttab.com/lp/get-started?utm_medium=paid&utm_source=sembb&utm_campaign=tpos-b2bsmb-paid-1139094559993298-exabrandxx-acq-sembb-cousa&utm_term=point%20of%20sale%20toast&_bt=&_bm=e&_bn=o&device=c&utm_campaign_id=352125627&utm_adgroup_id=1139094559993298&msclkid=7b495c0779221c10f9df36b04aa2d98f&utm_content=Toast%20POS";
 
 // The calculator used to be a section of the landing page; old links in sent
@@ -1588,22 +1588,32 @@ function Pains({ t }) {
           ))}
         </div>
 
+        <Reveal delay={t.pains.items.length * 70} className="pos-demo">
+          <div>
+            <h3>{t.pains.demoTitle}</h3>
+            <p>{t.pains.demoText}</p>
+          </div>
+          <a
+            className="btn btn-lg pos-demo-btn"
+            href={POS_DEMO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track("pos_demo_click", { site_language: document.documentElement.lang })}
+          >
+            {t.pains.demoCta} <span aria-hidden="true">→</span>
+          </a>
+        </Reveal>
+
         <Reveal delay={t.pains.items.length * 70} className="pains-cta-block">
           <p className="pains-note">{t.pains.note}</p>
           <a
-            className="btn btn-lg pains-cta"
+            className="btn ghost pains-cta"
             href={CAL_URL}
             target="_blank"
             rel="noopener noreferrer"
           >
             {t.pains.cta}
           </a>
-          <p className="pains-learn-more">
-            {t.pains.learnMore}{" "}
-            <a href={POS_LEARN_MORE_URL} target="_blank" rel="noopener noreferrer">
-              {t.pains.learnMoreLink}
-            </a>
-          </p>
         </Reveal>
       </div>
     </section>

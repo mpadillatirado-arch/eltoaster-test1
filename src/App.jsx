@@ -867,7 +867,7 @@ function CalculatorGate({ t, lang, onUnlock }) {
   );
 }
 
-function CalculatorTool({ t, name }) {
+function CalculatorTool({ t, lang, name }) {
   const [current, setCurrent] = useState("");
   const [target, setTarget] = useState("");
   const [revenue, setRevenue] = useState("");
@@ -1072,7 +1072,7 @@ function CalculatorPage({ t, lang }) {
       {name ? (
         <div className="wrap">
           {head}
-          <CalculatorTool t={t} name={name} />
+          <CalculatorTool t={t} lang={lang} name={name} />
         </div>
       ) : (
         <div className="wrap form-grid calc-locked-grid">

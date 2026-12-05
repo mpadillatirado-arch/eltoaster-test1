@@ -21,7 +21,7 @@ const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").rep
 const id = (() => { let n = 0; return () => `demo-${++n}`; })();
 
 export function demoData() {
-  const leads = [], reports = [], calcs = [], ranks = [], subs = [], privacy = [];
+  const leads = [], reports = [], calcs = [], ranks = [], demos = [], subs = [], privacy = [];
 
   NAMES.forEach((name, i) => {
     const email = `${slug(name)}@correo.test`;
@@ -44,6 +44,9 @@ export function demoData() {
     if (i % 3 === 1) {
       calcs.push({ id: id(), created_at: daysAgo(when + 0.5), name, email, phone, preferred_language: lang });
     }
+    if (i % 4 === 3) {
+      demos.push({ id: id(), created_at: daysAgo(when + 0.3), name, email, phone, business_name: `Restaurante ${name.split(" ")[0]}`, zip_code: `850${20 + i}`, role: i % 8 === 3 ? "owner_switching" : "opening_new", preferred_language: lang });
+    }
     if (i % 2 === 0 || i > 11) {
       ranks.push({ id: id(), created_at: daysAgo(when + 1), name, email, city: "phoenix", preferred_language: lang, category: i % 4 === 0 ? null : CATS[i % CATS.length] });
     }
@@ -65,5 +68,5 @@ export function demoData() {
 
   privacy.push({ id: id(), created_at: daysAgo(3), request_type: "deletion", email: "rosa.delgado@correo.test", details: "Quiero que borren mis datos.", status: "pending", resolved_at: null });
 
-  return { leads, reports, calcs, ranks, subs, privacy, loadedAt: new Date() };
+  return { leads, reports, calcs, ranks, demos, subs, privacy, loadedAt: new Date() };
 }

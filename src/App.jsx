@@ -1559,12 +1559,14 @@ function BlogPost({ t, lang, setLang, id }) {
 
   // Switching language on a post opens the same story in the other language:
   // newsletter sections pair by issue and section, news stories by their
-  // original link. With no counterpart the post stays as it is.
+  // original link, and Mario's own stories (no link) by sharing the same photo
+  // and publish time. With no counterpart the post stays as it is.
   useEffect(() => {
     if (!post || post.lang === lang || !["es", "en"].includes(post.lang)) return;
     let q = supabase.from("blog_posts").select("id").eq("published", true).eq("lang", lang);
     if (post.send_id) q = q.eq("send_id", post.send_id).eq("kind", post.kind);
     else if (post.external_url) q = q.eq("external_url", post.external_url);
+    else if (post.image_url) q = q.eq("image_url", post.image_url).eq("published_at", post.published_at);
     else return;
     let cancelled = false;
     q.limit(1)

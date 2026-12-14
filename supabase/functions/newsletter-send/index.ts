@@ -237,12 +237,20 @@ const COPY = {
   },
 };
 
-/** The stories one reader gets: their language, newest first. */
-function postsFor(lang: Lang, posts: Post[]) {
+/**
+ * The stories one reader gets: their language, in the order of the issue's
+ * post_ids (so a local story can lead even if it went on the blog earlier).
+ * Posts not in that list fall back to newest first.
+ */
+function postsFor(lang: Lang, posts: Post[], order: string[] = []) {
+  const rank = (p: Post) => {
+    const i = order.indexOf(p.id);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
   const pick = (l: string) =>
     posts
       .filter((p) => p.lang === l || p.lang === "both")
-      .sort((a, b) => b.published_at.localeCompare(a.published_at))
+      .sort((a, b) => rank(a) - rank(b) || b.published_at.localeCompare(a.published_at))
       .slice(0, POSTS_PER_ISSUE);
   const own = pick(lang);
   return own.length ? own : pick(lang === "es" ? "en" : "es");
@@ -310,7 +318,7 @@ function render(
   const lang: Lang = sub.lang === "en" ? "en" : "es";
   const t = COPY[lang];
   const c = ctx.send.content![lang]!;
-  const mine = postsFor(lang, posts);
+  const mine = postsFor(lang, posts, ctx.send.post_ids);
   const blog = (id?: string) => (id ? `${SITE_URL}/#blog/${id}` : `${SITE_URL}/#blog`);
   const links = ctx.links[lang] || {};
   const unsubscribeUrl = `${SITE_URL}/#unsubscribe/t/${sub.unsubscribe_token}`;
@@ -757,8 +765,8 @@ Deno.serve(async (req: Request) => {
       last_error: s.error,
       subject: { es: s.content?.es?.subject ?? null, en: s.content?.en?.subject ?? null },
       stories: {
-        es: postsFor("es", posts).map((p) => p.title),
-        en: postsFor("en", posts).map((p) => p.title),
+        es: postsFor("es", posts, s.post_ids).map((p) => p.title),
+        en: postsFor("en", posts, s.post_ids).map((p) => p.title),
       },
     });
 

@@ -11,7 +11,7 @@ export const content = {
       foot: "Experto en restaurantes y marketing digital. Diagnóstico gratis de tus reseñas y sistemas POS que sí te hacen vender más. Una marca de Desde Zero.",
     },
 
-    nav: { how: "POS System", blog: "Blog", calc: "Calculadora", diag: "El diagnóstico", cta: "Diagnóstico gratis", news: "Newsletter", menu: "Menú", about: "Acerca de mí", home: "Inicio", rankings: "Rankings" },
+    nav: { how: "POS System", blog: "Blog", calc: "Calculadora", diag: "El diagnóstico", cta: "Diagnóstico gratis", news: "Newsletter", menu: "Menú", about: "Acerca de mí", home: "Inicio", rankings: "Rankings", community: "Comunidad" },
 
     hero: {
       eyebrow: "Phoenix · Tucson · San Diego · Los Angeles · San Francisco · Las Vegas · Dallas",
@@ -396,6 +396,25 @@ export const content = {
       back: "Volver al inicio",
     },
 
+    community: {
+      eyebrow: "Comunidad",
+      h1a: "Aprende con otros dueños,",
+      h1b: "desde cero",
+      lede: "Mi comunidad gratis en Skool para dueños de restaurantes latinos. Te enseño inteligencia artificial, marketing digital y manejo de reseñas, todo explicado simple y en español.",
+      meta: "Desde Zero a Mesa Llena · Gratis",
+      cta: "Únete gratis en Skool",
+      note: "No necesitas saber de tecnología. Cada semana hacemos un live para resolver tus dudas.",
+      photoAlt: "Mario Padilla en una conferencia de negocios en la Universidad de Illinois",
+      topicsH: "Lo que aprendes en la comunidad",
+      topics: [
+        ["🤖", "Inteligencia artificial", "Cómo usar herramientas de IA en tu día a día: responder reseñas, escribir publicaciones, hacer tu menú y ahorrar horas cada semana."],
+        ["📱", "Marketing digital", "Cómo hacer que te encuentren cuando buscan restaurante: Google, redes sociales y contenido que trae clientes a tus mesas."],
+        ["⭐", "Manejo de reseñas", "Cómo conseguir más reseñas en Google y Yelp, cómo contestar las malas y cómo convertirlas en más ventas."],
+      ],
+      bandH: "Entra, preséntate y empieza hoy",
+      bandP: "Dinos tu nombre, tu restaurante, tu ciudad y tu mayor reto. Te leo personalmente.",
+    },
+
     oneOnOne: {
       eyebrow: "¿Prefieres hablar directo?",
       h2: "Agenda 15 minutos conmigo, uno a uno",
@@ -627,7 +646,7 @@ export const content = {
       foot: "Restaurant and digital marketing expert. Free review diagnostics and POS systems that actually help you sell more. A Desde Zero brand.",
     },
 
-    nav: { how: "POS System", blog: "Blog", calc: "Calculator", diag: "The diagnostic", cta: "Free diagnostic", news: "Newsletter", menu: "Menu", about: "About me", home: "Home", rankings: "Rankings" },
+    nav: { how: "POS System", blog: "Blog", calc: "Calculator", diag: "The diagnostic", cta: "Free diagnostic", news: "Newsletter", menu: "Menu", about: "About me", home: "Home", rankings: "Rankings", community: "Community" },
 
     hero: {
       eyebrow: "Phoenix · Tucson · San Diego · Los Angeles · San Francisco · Las Vegas · Dallas",
@@ -1010,6 +1029,25 @@ export const content = {
       doneTitle: "Done! I got your request",
       doneText: "I'll get back to you within one business day to schedule your demo.",
       back: "Back to home",
+    },
+
+    community: {
+      eyebrow: "Community",
+      h1a: "Learn with other owners,",
+      h1b: "from zero",
+      lede: "My free Skool community for Latino restaurant owners. I teach you AI, digital marketing and review management, all explained simply.",
+      meta: "Desde Zero a Mesa Llena · Free",
+      cta: "Join free on Skool",
+      note: "No tech skills needed. Every week we go live to answer your questions. The community runs in Spanish.",
+      photoAlt: "Mario Padilla at a business conference at the University of Illinois",
+      topicsH: "What you'll learn in the community",
+      topics: [
+        ["🤖", "Artificial intelligence", "How to use AI tools day to day: reply to reviews, write posts, build your menu and save hours every week."],
+        ["📱", "Digital marketing", "How to get found when people search for a restaurant: Google, social media and content that fills your tables."],
+        ["⭐", "Review management", "How to get more Google and Yelp reviews, how to answer the bad ones and how to turn them into more sales."],
+      ],
+      bandH: "Join, introduce yourself and start today",
+      bandP: "Tell us your name, your restaurant, your city and your biggest challenge. I read every one myself.",
     },
 
     oneOnOne: {

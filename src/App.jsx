@@ -12,6 +12,8 @@ import elMolcajeteLogo from "./assets/clients/el-molcajete.webp";
 import marioAvatar from "./assets/mario-avatar.webp";
 import marioFace from "./assets/mario-avatar-face.webp";
 import posTerminal from "./assets/pos-terminal.webp";
+import marioCommunity from "./assets/mario-community.jpg";
+import skoolLogo from "./assets/skool-logo.svg";
 
 // The owner panel is only ever opened by one person, so it loads on its own.
 const AdminPage = lazy(() => import("./Admin.jsx"));
@@ -42,6 +44,7 @@ const SOCIALS = [
   ["Skool", "https://www.skool.com/mario-desde-zero-8984/about",
     "M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm.3 4.6c2.3 0 3.9.9 4.8 2.5l-2 1.3c-.6-1-1.5-1.5-2.8-1.5-1.4 0-2.3.6-2.3 1.6 0 1.1.9 1.5 2.8 2.1 2.6.8 4.4 1.8 4.4 4.3 0 2.5-2.1 4.2-5 4.2-2.6 0-4.5-1.1-5.4-3l2.1-1.2c.6 1.2 1.7 1.9 3.3 1.9 1.6 0 2.5-.7 2.5-1.7 0-1.2-1-1.6-3-2.3-2.4-.7-4.2-1.7-4.2-4.1 0-2.4 2-4.1 4.8-4.1Z"],
 ];
+const SKOOL_URL = "https://www.skool.com/mario-desde-zero-8984/about";
 const CAL_URL = "https://cal.com/mario-padilla-tirado-hnho7v/15-minutos-chat-free-restaurant-diagnostic";
 
 // The calculator used to be a section of the landing page; old links in sent
@@ -209,6 +212,7 @@ function Nav({ lang, setLang, t }) {
     // Opens beside the landing page, so visitors don't lose their place.
     ...(path === "/about_me" ? [] : [{ href: "/about_me", label: t.nav.about, newTab: true }]),
     { href: "/rankings", label: t.nav.rankings },
+    ...(path === "/comunidad" ? [] : [{ href: "/comunidad", label: t.nav.community }]),
     { href: homeHref("#dolores"), label: t.nav.how },
     { href: homeHref("#blog"), label: t.nav.blog },
   ];
@@ -2186,6 +2190,70 @@ function LeadForm({ t, lang }) {
 
 /* /about_me: Mario's story, one column, text sections alternating with
    photos, then a short list of credentials and the call to action. */
+/* /comunidad: invitation to Mario's free Skool community. */
+function CommunityPage({ t, lang }) {
+  const c = t.community;
+  useEffect(() => {
+    const before = document.title;
+    document.title = `${c.eyebrow} · ${t.brand.full}`;
+    return () => {
+      document.title = before;
+    };
+  }, [c, t]);
+
+  const join = (where) => () => track("community_click", { where, site_language: lang });
+
+  return (
+    <section className="community-page">
+      <div className="wrap community-hero">
+        <Reveal className="community-copy">
+          <p className="eyebrow">{c.eyebrow}</p>
+          <h1>
+            {c.h1a} <span className="hand">{c.h1b}</span>
+          </h1>
+          <p className="lede">{c.lede}</p>
+          <div className="community-meta">
+            <img className="community-skool" src={skoolLogo} alt="Skool" width="96" height="31" />
+            <span>{c.meta}</span>
+          </div>
+          <a className="btn btn-lg community-cta" href={SKOOL_URL} target="_blank" rel="noopener noreferrer" onClick={join("hero")}>
+            {c.cta} <span aria-hidden="true">→</span>
+          </a>
+          <p className="community-note">{c.note}</p>
+        </Reveal>
+        <Reveal className="community-photo" delay={90}>
+          <img src={marioCommunity} alt={c.photoAlt} width="900" height="1200" />
+        </Reveal>
+      </div>
+
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <h2>{c.topicsH}</h2>
+        </Reveal>
+        <div className="community-topics">
+          {c.topics.map(([icon, h, p], i) => (
+            <Reveal key={h} className="community-topic" delay={i * 80}>
+              <span className="community-icon" aria-hidden="true">{icon}</span>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="community-band">
+          <div>
+            <h2>{c.bandH}</h2>
+            <p>{c.bandP}</p>
+          </div>
+          <a className="btn btn-lg" href={SKOOL_URL} target="_blank" rel="noopener noreferrer" onClick={join("band")}>
+            {c.cta} <span aria-hidden="true">→</span>
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function AboutPage({ t }) {
   const a = t.about;
   useEffect(() => {
@@ -3026,6 +3094,19 @@ export default function App() {
         <Nav lang={lang} setLang={setLang} t={t} />
         <main>
           <RankingsPage t={t} lang={lang} />
+        </main>
+        <Footer t={t} lang={lang} />
+        <MobileBar t={t} />
+      </>
+    );
+  }
+
+  if (["/comunidad", "/community"].includes(window.location.pathname.replace(/\/+$/, ""))) {
+    return (
+      <>
+        <Nav lang={lang} setLang={setLang} t={t} />
+        <main>
+          <CommunityPage t={t} lang={lang} />
         </main>
         <Footer t={t} lang={lang} />
         <MobileBar t={t} />

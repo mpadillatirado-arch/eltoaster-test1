@@ -358,7 +358,7 @@ function render(
   const shown = [
     ann?.title || "", ann?.body || "",
     c.fun_fact.title, c.fun_fact.body,
-    ...mine.flatMap((p) => [p.title, p.excerpt || ""]),
+    ...mine.flatMap((p) => [p.title, unlink(p.excerpt || "")]),
     c.pos.title, c.pos.body,
     ...c.business.flatMap((b) => [b.title, b.body]),
   ].join(" ");

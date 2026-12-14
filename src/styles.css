@@ -2066,6 +2066,11 @@ a.blog-card:hover {
   margin-bottom: 18px;
   white-space: pre-line;
 }
+.blog-para a {
+  color: var(--orange, #ff4c00);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .blog-source {
   display: inline-block;
   margin-top: 10px;

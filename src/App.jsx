@@ -1488,7 +1488,7 @@ function Blog({ t, lang, page }) {
                       <span>{fmtDate(p.published_at, lang)}</span>
                     </div>
                     <h3>{p.title}</h3>
-                    {(p.teaser || p.excerpt) && <p>{p.teaser || p.excerpt}</p>}
+                    {(p.teaser || p.excerpt) && <p>{p.teaser || stripLinks(p.excerpt)}</p>}
                     <span className="blog-more">{t.blog.readMore} →</span>
                   </div>
                 </a>
@@ -1625,7 +1625,7 @@ function BlogPost({ t, lang, setLang, id }) {
 
             {(post.excerpt || "").split(/\n{2,}/).map((para, i) => (
               <p key={i} className="blog-para">
-                {para}
+                {withLinks(para)}
               </p>
             ))}
 
@@ -1660,6 +1660,31 @@ function BlogPost({ t, lang, setLang, id }) {
     </article>
   );
 }
+
+/**
+ * Post text may link a word inline as [text](https://…). The newsletter email
+ * understands the same syntax.
+ */
+const INLINE_LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+
+function withLinks(text) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(INLINE_LINK)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(
+      <a key={m.index} href={m[2]} target="_blank" rel="noopener noreferrer">
+        {m[1]}
+      </a>
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+/** Plain text of a post, with [text](url) links reduced to their text. */
+const stripLinks = (text) => (text || "").replace(INLINE_LINK, "$1");
 
 /** Full-width band under every blog page that sends readers to the form. */
 function BlogCta({ t }) {

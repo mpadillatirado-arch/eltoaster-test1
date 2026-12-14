@@ -90,6 +90,20 @@ const esc = (s: unknown) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
   );
 
+/**
+ * Turns [text](https://…) in already-escaped post text into a link, so a post
+ * can link a word inline. Same syntax the blog page understands.
+ */
+const linkify = (escaped: string) =>
+  escaped.replace(
+    /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_m, text, href) =>
+      `<a href="${href}" style="color:#FF4C00;text-decoration:underline;">${text}</a>`
+  );
+
+/** The same text with [text](url) links reduced to their text. */
+const unlink = (s: string) => s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1");
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const db = (path: string, init: RequestInit = {}) =>
@@ -237,7 +251,7 @@ function postsFor(lang: Lang, posts: Post[]) {
 /** The email shows only a short teaser; the full story is on the blog. */
 function teaserOf(p: Post) {
   if (p.teaser) return p.teaser;
-  const text = (p.excerpt || "").trim();
+  const text = unlink(p.excerpt || "").trim();
   const first = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
   return first.length > 170 ? first.slice(0, 169).trimEnd() + "…" : first;
 }
@@ -311,7 +325,7 @@ function render(
       .filter(Boolean)
       .map(
         (p) =>
-          `<p style="font-size:${size};line-height:1.6;color:#5b5651;margin:0 0 12px 0;">${esc(p).replace(/\n/g, "<br />")}</p>`
+          `<p style="font-size:${size};line-height:1.6;color:#5b5651;margin:0 0 12px 0;">${linkify(esc(p)).replace(/\n/g, "<br />")}</p>`
       )
       .join("");
   const button = (href: string) => `

@@ -9,6 +9,8 @@ import sushinoLogo from "./assets/clients/sushino.jpg";
 import elChakaLogo from "./assets/clients/el-chaka.jpg";
 import las15SalsasLogo from "./assets/clients/las-15-salsas.png";
 import elMolcajeteLogo from "./assets/clients/el-molcajete.webp";
+import elCochoritLogo from "./assets/clients/mariscos-el-cochorit.jpg";
+import laKleraLogo from "./assets/clients/tacos-la-klera.jpg";
 import marioAvatar from "./assets/mario-avatar.webp";
 import marioFace from "./assets/mario-avatar-face.webp";
 import posTerminal from "./assets/pos-terminal.webp";
@@ -27,6 +29,8 @@ const CLIENT_LOGOS = {
   "el-chaka": elChakaLogo,
   "las-15-salsas": las15SalsasLogo,
   "el-molcajete": elMolcajeteLogo,
+  "el-cochorit": elCochoritLogo,
+  "la-klera": laKleraLogo,
 };
 
 const EMAIL = "mario@eltoaster.com";
@@ -3443,12 +3447,12 @@ export default function App() {
       <main>
         <Hero t={t} />
         <Stats t={t} />
+        <Clients t={t} />
         <VideoIntro t={t} />
         <Problem t={t} />
         <MidCta t={t} />
         <Diagnostic t={t} />
         <Steps t={t} />
-        <Clients t={t} />
         <Pains t={t} />
         <LeadForm t={t} lang={lang} />
         <OneOnOne t={t} />

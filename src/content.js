@@ -341,6 +341,8 @@ export const content = {
           name: "Mariscos El Molcajete",
           url: "https://www.google.com/maps/search/?api=1&query=Mariscos+El+Molcajete+7420+W+Cactus+Rd+Peoria+AZ",
         },
+        { key: "el-cochorit", name: "Mariscos El Cochorit", url: "https://www.instagram.com/mariscoselcochorit1/" },
+        { key: "la-klera", name: "Tacos La K'lera", url: "https://www.laklera.com/" },
       ],
     },
 
@@ -1022,6 +1024,8 @@ export const content = {
           name: "Mariscos El Molcajete",
           url: "https://www.google.com/maps/search/?api=1&query=Mariscos+El+Molcajete+7420+W+Cactus+Rd+Peoria+AZ",
         },
+        { key: "el-cochorit", name: "Mariscos El Cochorit", url: "https://www.instagram.com/mariscoselcochorit1/" },
+        { key: "la-klera", name: "Tacos La K'lera", url: "https://www.laklera.com/" },
       ],
     },
 

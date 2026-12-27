@@ -67,8 +67,7 @@ const DEMO_ROLE = {
   toast_customer: "Ya usa Toast",
   other: "Otro",
 };
-const PROGRAM_LOC = { "1": "1 sucursal", "2-3": "2 a 3 sucursales", "4+": "4 o más", none: "Aún no tiene restaurante" };
-const PROGRAM_AI = { never: "Nunca ha usado IA", sometimes: "La ha probado", weekly: "La usa cada semana" };
+const PROGRAM_COUNTRY = { US: "Estados Unidos", MX: "México", other: "Otro" };
 const REQUEST_TYPE = { access: "Ver sus datos", deletion: "Borrar sus datos", opt_out: "No vender sus datos", correction: "Corregir sus datos" };
 const REQUEST_STATUS = { pending: "Pendiente", in_progress: "En proceso", completed: "Completada", denied: "Negada" };
 
@@ -113,7 +112,7 @@ async function loadAll() {
     fetchAll("calculator_leads", "id,created_at,name,email,phone,preferred_language"),
     fetchAll("ranking_leads", "id,created_at,name,email,city,preferred_language,category,purpose"),
     fetchAll("demo_requests", "id,created_at,name,email,phone,business_name,zip_code,role,preferred_language"),
-    fetchAll("program_waitlist", "id,created_at,name,email,phone,restaurant_name,city,locations,ai_level,goal,preferred_language"),
+    fetchAll("program_waitlist", "id,created_at,name,email,phone,restaurant_name,address,country,skool_member,preferred_language"),
     fetchAll("newsletter_subscribers", "id,created_at,email,lang,source,unsubscribed_at,unsubscribe_reason,is_test,welcomed_at"),
     fetchAll("privacy_requests", "id,created_at,request_type,email,details,status,resolved_at"),
   ]);
@@ -195,7 +194,6 @@ function buildPeople(data, myEmail) {
     p.name ||= g.name || "";
     p.phone ||= g.phone || "";
     p.restaurant ||= g.restaurant_name || "";
-    p.city ||= normCity(g.city);
     p.lang ||= g.preferred_language || "";
     seen(p, g.created_at);
   }
@@ -532,10 +530,9 @@ function Detail({ p, onClose }) {
             <h4>Programa IA · {fmt(g.created_at)}</h4>
             <dl className="adm-fields">
               <Field k="Restaurante">{g.restaurant_name}</Field>
-              <Field k="Ciudad">{g.city}</Field>
-              <Field k="Sucursales">{PROGRAM_LOC[g.locations] || g.locations}</Field>
-              <Field k="Uso de IA">{PROGRAM_AI[g.ai_level] || g.ai_level}</Field>
-              <Field k="Quiere resolver">{g.goal}</Field>
+              <Field k="Dirección">{g.address}</Field>
+              <Field k="País">{PROGRAM_COUNTRY[g.country] || g.country}</Field>
+              <Field k="Miembro de Skool">{g.skool_member ? "Sí" : "No"}</Field>
               <Field k="Teléfono">{g.phone}</Field>
             </dl>
           </section>

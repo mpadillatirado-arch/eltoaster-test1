@@ -12,8 +12,7 @@ const TO_EMAIL = "mpadillatirado@gmail.com";
 const FROM_EMAIL = "Mario Padilla <mario@eltoaster.com>";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const LOC: Record<string, string> = { "1": "1 sucursal", "2-3": "2 a 3", "4+": "4 o más", none: "Aún no tiene restaurante" };
-const AI: Record<string, string> = { never: "Nunca ha usado IA", sometimes: "La ha probado", weekly: "La usa cada semana" };
+const COUNTRY: Record<string, string> = { US: "Estados Unidos", MX: "México", other: "Otro" };
 
 const db = (path: string, init: RequestInit = {}) =>
   fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -45,7 +44,7 @@ Deno.serve(async (req) => {
   if (!UUID_RE.test(id)) return json({ error: "not_found" }, 404);
 
   const claim = await db(
-    `program_waitlist?id=eq.${id}&notified_at=is.null&select=name,email,phone,restaurant_name,city,locations,ai_level,goal,preferred_language`,
+    `program_waitlist?id=eq.${id}&notified_at=is.null&select=name,email,phone,restaurant_name,address,country,skool_member,preferred_language`,
     {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
@@ -58,12 +57,11 @@ Deno.serve(async (req) => {
   const rows: [string, string][] = [
     ["Nombre", r.name],
     ["Restaurante", r.restaurant_name],
-    ["Ciudad", r.city],
+    ["Dirección", r.address],
+    ["País", COUNTRY[r.country] || r.country],
+    ["Miembro de Skool", r.skool_member ? "Sí" : "No"],
     ["Correo", r.email],
     ["Teléfono", r.phone],
-    ["Sucursales", LOC[r.locations] || r.locations],
-    ["Uso de IA", AI[r.ai_level] || r.ai_level],
-    ["Quiere resolver", r.goal || "—"],
     ["Idioma", r.preferred_language === "en" ? "English" : "Español"],
   ];
   const html = `

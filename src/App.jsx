@@ -2323,14 +2323,13 @@ function CommunityPage({ t, lang }) {
   );
 }
 
-const PROGRAM_LOCATIONS = ["1", "2-3", "4+", "none"];
-const PROGRAM_AI = ["never", "sometimes", "weekly"];
+const PROGRAM_COUNTRIES = ["US", "MX", "other"];
 
 /** eltoaster.com/programa-ia: waitlist for the 6-month Claude program.
  *  Saved in program_waitlist; a trigger emails Mario. */
 function ProgramPage({ t, lang }) {
   const p = t.program;
-  const [form, setForm] = useState({ name: "", email: "", phone: "", restaurant: "", city: "", locations: "", ai: "", goal: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", restaurant: "", address: "", country: "US", member: false });
   const [state, setState] = useState("idle"); // idle | sending | done | error
   const [badPhone, setBadPhone] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -2358,15 +2357,14 @@ function ProgramPage({ t, lang }) {
         email: form.email.trim(),
         phone: form.phone.trim(),
         restaurant_name: form.restaurant.trim(),
-        city: form.city.trim(),
-        locations: form.locations,
-        ai_level: form.ai,
-        goal: form.goal.trim() || null,
+        address: form.address.trim(),
+        country: form.country,
+        skool_member: form.member,
         preferred_language: lang,
       },
     ]);
     if (error) return setState("error");
-    track("generate_lead", { form: "ai_program_waitlist", ai_level: form.ai, site_language: lang });
+    track("generate_lead", { form: "ai_program_waitlist", skool_member: form.member, site_language: lang });
     setState("done");
   }
 
@@ -2423,6 +2421,14 @@ function ProgramPage({ t, lang }) {
               <li key={x}>{x}</li>
             ))}
           </ul>
+          <div className="program-skool">
+            <img className="community-skool" src={skoolLogo} alt="Skool" width="96" height="31" />
+            <h3>{p.skoolH}</h3>
+            <p>{p.skoolP}</p>
+            <a href={SKOOL_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("community_click", { where: "program", site_language: lang })}>
+              {p.skoolCta} <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </Reveal>
 
         <Reveal className="form-card demo-card">
@@ -2463,38 +2469,26 @@ function ProgramPage({ t, lang }) {
                 />
                 {badPhone && <p className="inp-note warn">{p.phoneError}</p>}
               </div>
-              <div className="program-2col">
-                <div className="inp">
-                  <label htmlFor="pg-rest">{p.restaurant}</label>
-                  <input id="pg-rest" required maxLength={160} autoComplete="organization" value={form.restaurant} onChange={set("restaurant")} />
-                </div>
-                <div className="inp">
-                  <label htmlFor="pg-city">{p.city}</label>
-                  <input id="pg-city" required maxLength={80} autoComplete="address-level2" value={form.city} onChange={set("city")} />
-                </div>
+              <div className="inp">
+                <label htmlFor="pg-rest">{p.restaurant}</label>
+                <input id="pg-rest" required maxLength={160} autoComplete="organization" value={form.restaurant} onChange={set("restaurant")} />
               </div>
               <div className="inp">
-                <label htmlFor="pg-loc">{p.locations}</label>
-                <select id="pg-loc" required value={form.locations} onChange={set("locations")}>
-                  <option value="" disabled>{p.locationsHint}</option>
-                  {PROGRAM_LOCATIONS.map((k) => (
-                    <option key={k} value={k}>{p.locationOpts[k]}</option>
+                <label htmlFor="pg-addr">{p.address}</label>
+                <input id="pg-addr" required maxLength={200} autoComplete="street-address" value={form.address} onChange={set("address")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-country">{p.country}</label>
+                <select id="pg-country" required value={form.country} onChange={set("country")}>
+                  {PROGRAM_COUNTRIES.map((k) => (
+                    <option key={k} value={k}>{p.countryOpts[k]}</option>
                   ))}
                 </select>
               </div>
-              <div className="inp">
-                <label htmlFor="pg-ai">{p.aiLevel}</label>
-                <select id="pg-ai" required value={form.ai} onChange={set("ai")}>
-                  <option value="" disabled>{p.aiHint}</option>
-                  {PROGRAM_AI.map((k) => (
-                    <option key={k} value={k}>{p.aiOpts[k]}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="inp">
-                <label htmlFor="pg-goal">{p.goal}</label>
-                <textarea id="pg-goal" maxLength={500} rows={3} value={form.goal} onChange={set("goal")} />
-              </div>
+              <label className="program-check">
+                <input type="checkbox" checked={form.member} onChange={(e) => setForm((f) => ({ ...f, member: e.target.checked }))} />
+                <span>{p.member}</span>
+              </label>
               <button className="btn btn-lg demo-submit" type="submit" disabled={state === "sending"}>
                 {state === "sending" ? p.sending : p.submit}
               </button>

@@ -181,6 +181,55 @@ function MobileBar({ t }) {
   );
 }
 
+/** "Aprende" in the top bar: opens on hover or click, closes on outside click or Esc. */
+function LearnMenu({ label, items, active }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div
+      className="nav-drop"
+      ref={ref}
+      data-open={open}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        className={"nav-drop-btn" + (active ? " is-active" : "")}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {label}
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div className="nav-drop-panel" role="menu">
+        {items.map((i) => (
+          <a key={i.href} href={i.href} role="menuitem" onClick={() => setOpen(false)}>
+            <strong>
+              {i.label}
+              {i.isNew && <em className="nav-new">New</em>}
+            </strong>
+            <small>{i.sub}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Nav({ lang, setLang, t }) {
   const [stuck, setStuck] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -212,10 +261,14 @@ function Nav({ lang, setLang, t }) {
     // Opens beside the landing page, so visitors don't lose their place.
     ...(path === "/about_me" ? [] : [{ href: "/about_me", label: t.nav.about, newTab: true }]),
     { href: "/rankings", label: t.nav.rankings },
-    ...(path === "/comunidad" ? [] : [{ href: "/comunidad", label: t.nav.community }]),
-    { href: homeHref("#dolores"), label: t.nav.how },
+    { learn: true },
     { href: homeHref("#blog"), label: t.nav.blog },
   ];
+  const learnItems = [
+    { href: "/comunidad", label: t.nav.learnCommunity, sub: t.nav.learnCommunitySub },
+    { href: "/programa-ia", label: t.nav.learnProgram, sub: t.nav.learnProgramSub, isNew: true },
+  ];
+  const learnActive = ["/comunidad", "/programa-ia"].includes(path);
   const linkProps = (l) =>
     l.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
@@ -231,11 +284,15 @@ function Nav({ lang, setLang, t }) {
         </a>
 
         <nav className="nav-links">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} {...linkProps(l)}>
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) =>
+            l.learn ? (
+              <LearnMenu key="learn" label={t.nav.learn} items={learnItems} active={learnActive} />
+            ) : (
+              <a key={l.href} href={l.href} {...linkProps(l)}>
+                {l.label}
+              </a>
+            )
+          )}
         </nav>
 
         <div className="lang" role="group" aria-label="Language / Idioma">
@@ -277,11 +334,23 @@ function Nav({ lang, setLang, t }) {
 
       {menuOpen && (
         <nav className="nav-mobile" aria-label={t.nav.menu}>
-          {links.map((l) => (
-            <a key={l.href} href={l.href} {...linkProps(l)} onClick={() => setMenuOpen(false)}>
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) =>
+            l.learn ? (
+              <div key="learn" className="nav-mobile-group">
+                <span className="nav-mobile-label">{t.nav.learn}</span>
+                {learnItems.map((i) => (
+                  <a key={i.href} href={i.href} onClick={() => setMenuOpen(false)}>
+                    {i.label}
+                    {i.isNew && <em className="nav-new">{lang === "en" ? "New" : "Nuevo"}</em>}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a key={l.href} href={l.href} {...linkProps(l)} onClick={() => setMenuOpen(false)}>
+                {l.label}
+              </a>
+            )
+          )}
         </nav>
       )}
     </header>
@@ -2254,6 +2323,192 @@ function CommunityPage({ t, lang }) {
   );
 }
 
+const PROGRAM_LOCATIONS = ["1", "2-3", "4+", "none"];
+const PROGRAM_AI = ["never", "sometimes", "weekly"];
+
+/** eltoaster.com/programa-ia: waitlist for the 6-month Claude program.
+ *  Saved in program_waitlist; a trigger emails Mario. */
+function ProgramPage({ t, lang }) {
+  const p = t.program;
+  const [form, setForm] = useState({ name: "", email: "", phone: "", restaurant: "", city: "", locations: "", ai: "", goal: "" });
+  const [state, setState] = useState("idle"); // idle | sending | done | error
+  const [badPhone, setBadPhone] = useState(false);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = `${p.eyebrow} · ${t.brand.full}`;
+    return () => {
+      document.title = prev;
+    };
+  }, [p, t]);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (state === "sending") return;
+    const digits = form.phone.replace(/\D/g, "");
+    const bad = digits.length < 10 || digits.length > 15;
+    setBadPhone(bad);
+    if (bad) return;
+    if (!supabase) return setState("error");
+    setState("sending");
+    const { error } = await supabase.from("program_waitlist").insert([
+      {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        restaurant_name: form.restaurant.trim(),
+        city: form.city.trim(),
+        locations: form.locations,
+        ai_level: form.ai,
+        goal: form.goal.trim() || null,
+        preferred_language: lang,
+      },
+    ]);
+    if (error) return setState("error");
+    track("generate_lead", { form: "ai_program_waitlist", ai_level: form.ai, site_language: lang });
+    setState("done");
+  }
+
+  const toForm = () => track("program_cta_click", { site_language: lang });
+
+  return (
+    <section className="program-page">
+      <div className="wrap program-hero">
+        <Reveal className="program-copy">
+          <p className="program-badge">{p.badge}</p>
+          <p className="eyebrow">{p.eyebrow}</p>
+          <h1>
+            {p.h1a} <span className="hand">{p.h1b}</span>
+          </h1>
+          <p className="lede">{p.lede}</p>
+          <ul className="program-facts">
+            {p.facts.map(([n, l]) => (
+              <li key={l}>
+                <b>{n}</b>
+                <span>{l}</span>
+              </li>
+            ))}
+          </ul>
+          <a className="btn btn-lg program-cta" href="#lista" onClick={toForm}>
+            {p.cta} <span aria-hidden="true">→</span>
+          </a>
+        </Reveal>
+        <Reveal className="program-photo" delay={90}>
+          <img src={marioCommunity} alt="" width="900" height="1200" />
+        </Reveal>
+      </div>
+
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <h2>{p.learnH}</h2>
+          <p className="lede">{p.learnP}</p>
+        </Reveal>
+        <div className="program-grid">
+          {p.learn.map(([icon, h, d], i) => (
+            <Reveal key={h} className="community-topic" delay={(i % 3) * 80}>
+              <span className="community-icon" aria-hidden="true">{icon}</span>
+              <h3>{h}</h3>
+              <p>{d}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <div className="wrap form-grid program-signup" id="lista">
+        <Reveal className="program-for">
+          <h2>{p.forH}</h2>
+          <ul className="demo-points">
+            {p.forList.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal className="form-card demo-card">
+          {state === "done" ? (
+            <div className="demo-done" role="status">
+              <h2>{p.doneTitle}</h2>
+              <p>{p.doneText}</p>
+              <a className="btn" href={SKOOL_URL} target="_blank" rel="noopener noreferrer">
+                {p.doneCta} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          ) : (
+            <form onSubmit={submit}>
+              <h2 className="demo-card-title">{p.formTitle}</h2>
+              <p className="program-form-p">{p.formP}</p>
+              {state === "error" && <div className="alert err" role="alert">{p.error}</div>}
+              <div className="inp">
+                <label htmlFor="pg-name">{p.name}</label>
+                <input id="pg-name" required maxLength={120} autoComplete="name" value={form.name} onChange={set("name")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-email">{p.email}</label>
+                <input id="pg-email" type="email" required maxLength={200} autoComplete="email" value={form.email} onChange={set("email")} />
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-phone">{p.phone}</label>
+                <input
+                  id="pg-phone"
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  placeholder={t.calcPage.phonePlaceholder}
+                  aria-invalid={badPhone || undefined}
+                  value={form.phone}
+                  onChange={set("phone")}
+                />
+                {badPhone && <p className="inp-note warn">{p.phoneError}</p>}
+              </div>
+              <div className="program-2col">
+                <div className="inp">
+                  <label htmlFor="pg-rest">{p.restaurant}</label>
+                  <input id="pg-rest" required maxLength={160} autoComplete="organization" value={form.restaurant} onChange={set("restaurant")} />
+                </div>
+                <div className="inp">
+                  <label htmlFor="pg-city">{p.city}</label>
+                  <input id="pg-city" required maxLength={80} autoComplete="address-level2" value={form.city} onChange={set("city")} />
+                </div>
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-loc">{p.locations}</label>
+                <select id="pg-loc" required value={form.locations} onChange={set("locations")}>
+                  <option value="" disabled>{p.locationsHint}</option>
+                  {PROGRAM_LOCATIONS.map((k) => (
+                    <option key={k} value={k}>{p.locationOpts[k]}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-ai">{p.aiLevel}</label>
+                <select id="pg-ai" required value={form.ai} onChange={set("ai")}>
+                  <option value="" disabled>{p.aiHint}</option>
+                  {PROGRAM_AI.map((k) => (
+                    <option key={k} value={k}>{p.aiOpts[k]}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="inp">
+                <label htmlFor="pg-goal">{p.goal}</label>
+                <textarea id="pg-goal" maxLength={500} rows={3} value={form.goal} onChange={set("goal")} />
+              </div>
+              <button className="btn btn-lg demo-submit" type="submit" disabled={state === "sending"}>
+                {state === "sending" ? p.sending : p.submit}
+              </button>
+              <p className="formnote">
+                {p.note} <a href="/#privacy">{t.calcPage.privacy}</a>
+              </p>
+            </form>
+          )}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function AboutPage({ t }) {
   const a = t.about;
   useEffect(() => {
@@ -3107,6 +3362,19 @@ export default function App() {
         <Nav lang={lang} setLang={setLang} t={t} />
         <main>
           <CommunityPage t={t} lang={lang} />
+        </main>
+        <Footer t={t} lang={lang} />
+        <MobileBar t={t} />
+      </>
+    );
+  }
+
+  if (["/programa-ia", "/ai-program"].includes(window.location.pathname.replace(/\/+$/, ""))) {
+    return (
+      <>
+        <Nav lang={lang} setLang={setLang} t={t} />
+        <main>
+          <ProgramPage t={t} lang={lang} />
         </main>
         <Footer t={t} lang={lang} />
         <MobileBar t={t} />

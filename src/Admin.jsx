@@ -28,6 +28,7 @@ const SOURCES = {
   calculadora: { label: "Calculadora", color: "var(--c-calc)" },
   rankings: { label: "Rankings", color: "var(--c-rank)" },
   demo: { label: "Demo POS", color: "var(--c-demo)" },
+  programa: { label: "Programa IA", color: "var(--c-prog)" },
   newsletter: { label: "Newsletter", color: "var(--c-news)" },
 };
 const SRC_KEYS = Object.keys(SOURCES);
@@ -66,6 +67,8 @@ const DEMO_ROLE = {
   toast_customer: "Ya usa Toast",
   other: "Otro",
 };
+const PROGRAM_LOC = { "1": "1 sucursal", "2-3": "2 a 3 sucursales", "4+": "4 o más", none: "Aún no tiene restaurante" };
+const PROGRAM_AI = { never: "Nunca ha usado IA", sometimes: "La ha probado", weekly: "La usa cada semana" };
 const REQUEST_TYPE = { access: "Ver sus datos", deletion: "Borrar sus datos", opt_out: "No vender sus datos", correction: "Corregir sus datos" };
 const REQUEST_STATUS = { pending: "Pendiente", in_progress: "En proceso", completed: "Completada", denied: "Negada" };
 
@@ -75,6 +78,7 @@ const PRESETS = [
   ["calc", "Calculadora", "Desbloquearon la calculadora con nombre, correo y teléfono."],
   ["rank", "Rankings", "Pidieron el PDF de un ranking."],
   ["demo", "Demo POS", "Pidieron una demo de POS en eltoaster.com/demo. Llámalos pronto."],
+  ["programa", "Programa IA", "Se apuntaron a la lista de espera del programa de IA con Claude (eltoaster.com/programa-ia)."],
   ["news", "Newsletter activo", "Están suscritos y reciben tu newsletter."],
   ["hot", "Calientes", "Aparecen en 2 o más de: diagnóstico, calculadora, rankings y demo POS. Son los más interesados."],
   ["phone", "Con teléfono", "Dejaron un teléfono (diagnóstico, calculadora o demo POS): los puedes llamar."],
@@ -100,7 +104,7 @@ async function fetchAll(table, cols) {
 }
 
 async function loadAll() {
-  const [leads, reports, calcs, ranks, demos, subs, privacy] = await Promise.all([
+  const [leads, reports, calcs, ranks, demos, programs, subs, privacy] = await Promise.all([
     fetchAll(
       "leads",
       "id,created_at,restaurant_name,contact_name,email,phone,city,biggest_challenge,preferred_language,source,marketing_consent,zip_code,street_address,google_maps_url,annual_revenue,restaurant_type,locations"
@@ -109,10 +113,11 @@ async function loadAll() {
     fetchAll("calculator_leads", "id,created_at,name,email,phone,preferred_language"),
     fetchAll("ranking_leads", "id,created_at,name,email,city,preferred_language,category,purpose"),
     fetchAll("demo_requests", "id,created_at,name,email,phone,business_name,zip_code,role,preferred_language"),
+    fetchAll("program_waitlist", "id,created_at,name,email,phone,restaurant_name,city,locations,ai_level,goal,preferred_language"),
     fetchAll("newsletter_subscribers", "id,created_at,email,lang,source,unsubscribed_at,unsubscribe_reason,is_test,welcomed_at"),
     fetchAll("privacy_requests", "id,created_at,request_type,email,details,status,resolved_at"),
   ]);
-  return { leads, reports, calcs, ranks, demos, subs, privacy, loadedAt: new Date() };
+  return { leads, reports, calcs, ranks, demos, programs, subs, privacy, loadedAt: new Date() };
 }
 
 const normCity = (c) => (c || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -128,7 +133,7 @@ function buildPeople(data, myEmail) {
     if (!p && create) {
       p = {
         email: key, name: "", phone: "", restaurant: "", city: "", type: "", lang: "",
-        sources: new Set(), leads: [], calcs: [], ranks: [], demos: [], sub: null, privacy: [],
+        sources: new Set(), leads: [], calcs: [], ranks: [], demos: [], programs: [], sub: null, privacy: [],
         first: null, last: null, test: false, newsletter: "no",
       };
       map.set(key, p);
@@ -183,6 +188,17 @@ function buildPeople(data, myEmail) {
     p.lang ||= d.preferred_language || "";
     seen(p, d.created_at);
   }
+  for (const g of data.programs || []) {
+    const p = get(g.email);
+    p.sources.add("programa");
+    p.programs.push(g);
+    p.name ||= g.name || "";
+    p.phone ||= g.phone || "";
+    p.restaurant ||= g.restaurant_name || "";
+    p.city ||= normCity(g.city);
+    p.lang ||= g.preferred_language || "";
+    seen(p, g.created_at);
+  }
   for (const s of data.subs) {
     const p = get(s.email);
     p.sub = s;
@@ -204,13 +220,14 @@ function buildPeople(data, myEmail) {
   return [...map.values()].sort((a, b) => (a.last < b.last ? 1 : -1));
 }
 
-const intent = (p) => ["diagnostico", "calculadora", "rankings", "demo"].filter((k) => p.sources.has(k)).length;
+const intent = (p) => ["diagnostico", "calculadora", "rankings", "demo", "programa"].filter((k) => p.sources.has(k)).length;
 const PRESET_TEST = {
   all: () => true,
   owners: (p) => p.sources.has("diagnostico"),
   calc: (p) => p.sources.has("calculadora"),
   rank: (p) => p.sources.has("rankings"),
   demo: (p) => p.sources.has("demo"),
+  programa: (p) => p.sources.has("programa"),
   news: (p) => p.newsletter === "activo" && !p.sub?.is_test,
   hot: (p) => intent(p) >= 2,
   phone: (p) => Boolean(p.phone),
@@ -328,7 +345,7 @@ function Chart({ people }) {
   const days = narrow ? 14 : 30;
   const keys = [];
   for (let i = days - 1; i >= 0; i--) keys.push(dayKey(Date.now() - i * 86400000));
-  const rows = keys.map((k) => ({ k, diagnostico: 0, calculadora: 0, rankings: 0, demo: 0, newsletter: 0 }));
+  const rows = keys.map((k) => ({ k, diagnostico: 0, calculadora: 0, rankings: 0, demo: 0, programa: 0, newsletter: 0 }));
   const at = Object.fromEntries(rows.map((r) => [r.k, r]));
   const add = (src, iso) => {
     const r = at[dayKey(iso)];
@@ -339,6 +356,7 @@ function Chart({ people }) {
     p.calcs.forEach((x) => add("calculadora", x.created_at));
     p.ranks.forEach((x) => add("rankings", x.created_at));
     p.demos.forEach((x) => add("demo", x.created_at));
+    (p.programs || []).forEach((x) => add("programa", x.created_at));
     if (p.sub && p.sub.source !== "optout") add("newsletter", p.sub.created_at);
   }
   const totals = rows.map((r) => SRC_KEYS.reduce((n, k) => n + r[k], 0));
@@ -509,6 +527,20 @@ function Detail({ p, onClose }) {
           </section>
         ))}
 
+        {(p.programs || []).map((g) => (
+          <section key={g.id} className="adm-block">
+            <h4>Programa IA · {fmt(g.created_at)}</h4>
+            <dl className="adm-fields">
+              <Field k="Restaurante">{g.restaurant_name}</Field>
+              <Field k="Ciudad">{g.city}</Field>
+              <Field k="Sucursales">{PROGRAM_LOC[g.locations] || g.locations}</Field>
+              <Field k="Uso de IA">{PROGRAM_AI[g.ai_level] || g.ai_level}</Field>
+              <Field k="Quiere resolver">{g.goal}</Field>
+              <Field k="Teléfono">{g.phone}</Field>
+            </dl>
+          </section>
+        ))}
+
         {p.ranks.length ? (
           <section className="adm-block">
             <h4>Rankings que pidió</h4>
@@ -673,6 +705,7 @@ function Panel({ data, myEmail, contactEmail, reload, loading, loadError, onSign
       calc: count(PRESET_TEST.calc),
       rank: count(PRESET_TEST.rank),
       demo: count(PRESET_TEST.demo),
+      programa: count(PRESET_TEST.programa),
       news: count(PRESET_TEST.news),
       hot: count(PRESET_TEST.hot),
       review: leadsAll.filter((l) => l.report?.status === "awaiting_review").length,
@@ -772,6 +805,7 @@ function Panel({ data, myEmail, contactEmail, reload, loading, loadError, onSign
             <Kpi n={stats.calc} label="Calculadora" sub="Con teléfono" onClick={() => go({ preset: "calc" })} />
             <Kpi n={stats.rank} label="Rankings" sub="Pidieron el PDF" onClick={() => go({ preset: "rank" })} />
             <Kpi n={stats.demo} label="Demo POS" sub="Pidieron una demo" onClick={() => go({ preset: "demo" })} />
+            <Kpi n={stats.programa} label="Programa IA" sub="Lista de espera" onClick={() => go({ preset: "programa" })} />
             <Kpi n={stats.news} label="Newsletter activo" sub="Reciben tu correo" onClick={() => go({ preset: "news" })} />
             <Kpi n={stats.hot} label="Calientes" sub="En 2+ fuentes" onClick={() => go({ preset: "hot" })} />
           </div>
